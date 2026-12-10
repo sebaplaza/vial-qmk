@@ -62,6 +62,7 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = {
 #define ROW_MOD_ALT 4
 #define ROW_MOD_GUI 5
 #define ROW_MOD_CAPS 6
+#define ROW_HINTS 8 // 4 rows of per-layer cheat sheet
 
 // ═════════════════════════════════════════════════════════════════
 // LAYERS
@@ -128,6 +129,8 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 //  4  .ALT    alt modifier
 //  5  .GUI    gui modifier
 //  6  .CAP    caps lock (host LED state)
+//  7  (empty)
+//  8–11       cheat sheet for the active layer
 // ═════════════════════════════════════════════════════════════════
 
 #ifdef OLED_ENABLE
@@ -144,37 +147,32 @@ static void render_logo(void) {
     oled_write_P(logo, false);
 }
 
-// ── Active layer ──────────────────────────────
-// Displays the full layer name (5 chars max).
+// ── Active layer + cheat sheet ────────────────
+// Layer name is inverted outside BASE, so a forgotten GAMER toggle is visible.
+// Cheat sheet: 4 rows of 5 chars. Keep it in sync with sebaplaza.vil.
+// clang-format off
+static const char layer_names[][6] PROGMEM = {"BASE ", "LOWER", "RAISE", "ADJST", "GAMER", "F-KEY"};
+static const char layer_hints[][4][6] PROGMEM = {
+    [_QWERTY] = {"2xL= ", "GAMER", "     ", "     "}, // double tap left outer thumb
+    [_LOWER]  = {"SYM  ", "HJKL=", "ARROW", "MEDIA"},
+    [_RAISE]  = {"F1-12", "NUMPD", "     ", "     "},
+    [_ADJUST] = {"4=GMR", "P=PSC", "VB=VL", "M=MUT"},
+    [_GAMER]  = {"2xR= ", "EXIT ", "Lth+#", "=Fkey"}, // right / left outer thumb
+    [_GAMEFN] = {"#=F# ", "~=F11", "v=F12", "     "}, // v = key below ~
+};
+// clang-format on
+
 static void render_layer(void) {
-    oled_set_cursor(0, ROW_LAYER);
     // Combine momentary layers (MO, LT) with the default layer (DF)
     // so that DF() changes are reflected even without a momentary layer active.
-    switch (get_highest_layer(layer_state | default_layer_state)) {
-        case _QWERTY:
-            oled_write_P(PSTR("BASE "), false);
-            break;
-        case _LOWER:
-            oled_write_P(PSTR("LOWER"), false);
-            break;
-        case _RAISE:
-            oled_write_P(PSTR("RAISE"), false);
-            break;
-        case _ADJUST:
-            oled_write_P(PSTR("ADJST"), false);
-            break;
-        case _GAMER:
-            oled_write_P(PSTR("GAMER"), false);
-            break;
-        case _GAMEFN:
-            oled_write_P(PSTR("F-KEY"), false);
-            break;
-        default: {
-            uint8_t l      = get_highest_layer(layer_state);
-            char    buf[6] = {'L', 'Y', 'R', '0' + l, ' ', '\0'};
-            oled_write(buf, false);
-            break;
-        }
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+    if (layer > _GAMEFN) layer = _QWERTY; // DYNAMIC_KEYMAP_LAYER_COUNT is 6, so this never happens
+
+    oled_set_cursor(0, ROW_LAYER);
+    oled_write_P(layer_names[layer], layer != _QWERTY);
+    for (uint8_t i = 0; i < 4; i++) {
+        oled_set_cursor(0, ROW_HINTS + i);
+        oled_write_P(layer_hints[layer][i], false);
     }
 }
 
