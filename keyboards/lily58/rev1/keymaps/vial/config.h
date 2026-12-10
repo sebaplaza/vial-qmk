@@ -29,8 +29,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 /* Space reduction */
 
-#define DYNAMIC_KEYMAP_LAYER_COUNT 5
+#define DYNAMIC_KEYMAP_LAYER_COUNT 6
 #define VIAL_TAP_DANCE_ENTRIES 4
+#define VIAL_COMBO_ENTRIES 4
 #undef LOCKING_SUPPORT_ENABLE
 #undef LOCKING_RESYNC_ENABLE
 #define NO_ACTION_ONESHOT
@@ -49,7 +50,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *   opposite hand (or in the thumb cluster, marked '*' in chordal_hold_layout).
  *   This prevents accidental modifier activation during same-hand rolls.
  * IGNORE_MOD_TAP_INTERRUPT: prevents accidental hold during fast typing. */
-#define TAPPING_TERM 300
+#define TAPPING_TERM 220
 #define PERMISSIVE_HOLD
 #define CHORDAL_HOLD
 // IGNORE_MOD_TAP_INTERRUPT is now the default behavior in QMK — no longer needed

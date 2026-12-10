@@ -55,11 +55,6 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = {
 // GLOBAL CONSTANTS
 // ═════════════════════════════════════════════════════════════════
 
-// ── Pomodoro ──────────────────────────────────
-#define POMO_WORK_MS (25UL * 60 * 1000) // 25 minutes of work in ms
-#define POMO_BREAK_MS (5UL * 60 * 1000) // 5 minutes of break in ms
-#define POMO_CYCLES 4                   // cycles per full round
-
 // ── OLED rows (portrait 270°, 5 cols × 16 rows) ──────────────────
 #define ROW_LAYER 0
 #define ROW_MOD_SHIFT 2
@@ -67,33 +62,15 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = {
 #define ROW_MOD_ALT 4
 #define ROW_MOD_GUI 5
 #define ROW_MOD_CAPS 6
-#define ROW_POMODORO 8
-#define ROW_POMO_TIMER (ROW_POMODORO + 2) // row 10
-#define ROW_POMO_CYCLE (ROW_POMODORO + 4) // row 12
-
-// ── Blink timers ──────────────────────────────
-#define BLINK_POMO_MS 1000 // blink interval for pomodoro state
-
-// ── Time conversions ──────────────────────────
-#define MS_PER_MIN 60000UL
-#define MS_PER_SEC 1000UL
 
 // ═════════════════════════════════════════════════════════════════
 // LAYERS
 // ═════════════════════════════════════════════════════════════════
 
-enum layer_number { _QWERTY = 0, _LOWER, _RAISE, _ADJUST, _EXTRA };
+enum layer_number { _QWERTY = 0, _LOWER, _RAISE, _ADJUST, _GAMER, _GAMEFN };
 
 #define RAISE MO(_RAISE)
 #define LOWER MO(_LOWER)
-
-// ═════════════════════════════════════════════════════════════════
-// CUSTOM KEYCODES
-// ═════════════════════════════════════════════════════════════════
-
-enum custom_keycodes {
-    POMO = SAFE_RANGE, // Pomodoro: short=start/pause/resume, long(>=1s)=reset
-};
 
 // ═════════════════════════════════════════════════════════════════
 // KEYMAPS
@@ -101,37 +78,26 @@ enum custom_keycodes {
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
-    /* QWERTY
-     * ,-----------------------------------------.                    ,-----------------------------------------.
-     * | ESC  |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  ~   |
-     * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | Tab  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  |  -   |
-     * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * |LCTRL |   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
-     * |------+------+------+------+------+------|   [   |    |    ]  |------+------+------+------+------+------|
-     * |LShift|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |RShift|
-     * `-----------------------------------------/       /     \      \-----------------------------------------'
-     *                   |LOWER | LGUI | Alt  | /Space  /       \Enter \  |BackSP| RGUI |RAISE |
-     *                   `-------------------''-------'           '------''--------------------'
+    /* Defaults generated from sebaplaza.vil (same folder). Vial EEPROM overrides them.
+     * TD() keys use one plain action here: tap dance config lives only in EEPROM.
+     * Home row mods: A=LCTL S=LALT D=LSFT F=LGUI  J=RGUI K=RSFT L=RALT ;=RCTL
      */
-    /* Home row mods (CSAG — option B):
-     * A=LCTL  S=LALT  D=LSFT  F=LGUI     J=RGUI  K=RSFT  L=RALT  ;=RCTL
-     */
-    [_QWERTY] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_GRV, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_MINS, KC_LCTL, LCTL_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LGUI_T(KC_F), KC_G, KC_H, RGUI_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RCTL_T(KC_SCLN), KC_QUOT, KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_LBRC, KC_RBRC, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_RSFT, LOWER, KC_LGUI, KC_LALT, KC_SPC, KC_ENT, KC_BSPC, KC_RGUI, RAISE),
+    [_QWERTY] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_GRV, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_MINS, KC_BSPC, LCTL_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LGUI_T(KC_F), KC_G, KC_H, RGUI_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RCTL_T(KC_SCLN), KC_QUOT, KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, LT(1, KC_LBRC), LT(1, KC_RBRC), KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_EQL, MO(1), KC_LGUI, KC_LALT, LT(1, KC_SPC), LT(1, KC_SPC), KC_SPC, KC_RALT, MO(2)),
 
     /* LOWER */
-    [_LOWER] = LAYOUT(_______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, _______, _______, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_PIPE, KC_GRAVE, KC_PLUS, KC_LCBR, KC_RCBR, _______, _______, _______, _______, _______, _______, _______, _______, _______),
+    [_LOWER] = LAYOUT(_______, LSFT(KC_1), LSFT(KC_2), LSFT(KC_3), LSFT(KC_4), LSFT(KC_5), _______, _______, _______, KC_MPLY, KC_MPRV, KC_MNXT, KC_TAB, LSFT(KC_GRV), LSFT(KC_LBRC), LSFT(KC_RBRC), LSFT(KC_BSLS), KC_GRV, KC_HOME, KC_PGDN, KC_PGUP, KC_END, _______, KC_VOLU, _______, LSFT(KC_BSLS), LSFT(KC_9), LSFT(KC_0), KC_QUOT, LSFT(KC_QUOT), KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_BSPC, KC_VOLD, _______, LSFT(KC_7), KC_LBRC, KC_RBRC, LSFT(KC_COMM), LSFT(KC_DOT), KC_ENT, KC_ENT, _______, _______, _______, _______, KC_BSLS, KC_DEL, _______, KC_SPC, KC_SPC, KC_ENT, KC_ENT, KC_BSPC, _______, _______),
 
     /* RAISE */
-    [_RAISE] = LAYOUT(_______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, KC_F12, _______, _______, _______, _______, _______, _______, XXXXXXX, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, XXXXXXX, _______, _______, _______, _______, _______, _______, _______, _______, KC_PLUS, KC_EQL, KC_LBRC, KC_RBRC, KC_BSLS, _______, _______, _______, _______, _______, _______, _______, _______, _______),
+    [_RAISE] = LAYOUT(_______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, _______, KC_F12, _______, _______, _______, _______, _______, KC_7, KC_8, KC_9, KC_PAST, KC_PSLS, _______, _______, _______, _______, _______, _______, XXXXXXX, KC_4, KC_5, KC_6, KC_PPLS, KC_PMNS, _______, _______, _______, _______, _______, _______, KC_ENT, KC_ENT, LSFT(KC_EQL), KC_1, KC_2, KC_3, LSFT(KC_BSLS), KC_PCMM, _______, _______, _______, _______, _______, _______, KC_P0, _______),
 
-    /* ADJUST — POMO at first position (ESC in QWERTY).
-     * Activated automatically with simultaneous LOWER + RAISE.
-     */
-    [_ADJUST] = LAYOUT(POMO, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, _______, _______, _______, _______, _______, _______, _______),
+    /* ADJUST — activated automatically with simultaneous LOWER + RAISE. */
+    [_ADJUST] = LAYOUT(XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TG(4), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, DF(0), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_PSCR, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_VOLD, KC_VOLU, XXXXXXX, XXXXXXX, XXXXXXX, KC_MUTE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, _______, _______, _______, _______, _______, _______, _______),
 
-    /* EXTRA — empty, configure via Vial */
-    [_EXTRA] = LAYOUT(_______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______),
+    /* GAMER — gaming layer, toggled with TG(4); configure via Vial */
+    [_GAMER] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_GRV, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_VOLU, KC_LCTL, KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_VOLD, KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_ENT, KC_BSPC, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_EQL, MO(5), KC_SPC, KC_LALT, KC_SPC, KC_SPC, KC_SPC, KC_RALT, TG(4)),
+
+    /* GAMEFN — held from GAMER. Must stay above GAMER so that _______ falls through to GAMER. */
+    [_GAMEFN] = LAYOUT(_______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_F12, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______),
 
 };
 
@@ -141,108 +107,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     return update_tri_layer_state(state, _RAISE, _LOWER, _ADJUST);
-}
-
-// ═════════════════════════════════════════════════════════════════
-// POMODORO TIMER
-//
-// Standard Pomodoro technique:
-//   - POMO_WORK_MS  of work  (WORK)
-//   - POMO_BREAK_MS of break (BREAK)
-//   - POMO_CYCLES cycles per round, then resets to 1
-//
-// States:
-//   POMO_STOP  → idle, shows initial time
-//   POMO_WORK  → work countdown
-//   POMO_BREAK → break countdown
-//
-// Control: POMO key on ADJUST layer (LOWER + RAISE, ESC position)
-//   Short press → start / pause / resume
-//   Long press (>= BLINK_POMO_MS) → full reset
-// ═════════════════════════════════════════════════════════════════
-
-typedef enum { POMO_STOP = 0, POMO_WORK, POMO_BREAK } pomo_state_t;
-
-static pomo_state_t pomo_state   = POMO_STOP;
-static uint32_t     pomo_start   = 0; // timestamp of the start of the current interval
-static uint32_t     pomo_paused  = 0; // ms accumulated before pausing
-static bool         pomo_running = false;
-static uint8_t      pomo_cycle   = 1; // current cycle (1–POMO_CYCLES)
-
-// Returns remaining ms in the current interval.
-static uint32_t pomo_remaining(void) {
-    uint32_t total   = (pomo_state == POMO_WORK) ? POMO_WORK_MS : POMO_BREAK_MS;
-    uint32_t elapsed = pomo_running ? (pomo_paused + timer_elapsed32(pomo_start)) : pomo_paused;
-    return elapsed >= total ? 0 : total - elapsed;
-}
-
-// Advances to the next state when time reaches 0.
-// Called in oled_task_user() to separate logic from render.
-static void pomo_tick(void) {
-    if (!pomo_running || pomo_remaining() > 0) return;
-    pomo_state = (pomo_state == POMO_WORK) ? POMO_BREAK : POMO_WORK;
-    if (pomo_state == POMO_WORK) {
-        pomo_cycle = (pomo_cycle % POMO_CYCLES) + 1;
-    }
-    pomo_paused = 0;
-    pomo_start  = timer_read32();
-}
-
-// Starts the pomodoro from scratch.
-static void pomo_start_timer(void) {
-    pomo_state   = POMO_WORK;
-    pomo_running = true;
-    pomo_paused  = 0;
-    pomo_start   = timer_read32();
-}
-
-// Pauses the pomodoro, accumulating elapsed time.
-static void pomo_pause(void) {
-    pomo_paused += timer_elapsed32(pomo_start);
-    pomo_running = false;
-}
-
-// Resumes the pomodoro from where it was paused.
-static void pomo_resume(void) {
-    pomo_running = true;
-    pomo_start   = timer_read32();
-}
-
-// Full reset of the pomodoro.
-static void pomo_reset(void) {
-    pomo_state   = POMO_STOP;
-    pomo_running = false;
-    pomo_paused  = 0;
-    pomo_cycle   = 1;
-}
-
-// ═════════════════════════════════════════════════════════════════
-// KEY HOOKS
-// ═════════════════════════════════════════════════════════════════
-
-// Timestamp to detect long press on POMO.
-static uint32_t pomo_hold_start = 0;
-
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (keycode == POMO) {
-        if (record->event.pressed) {
-            // Save timestamp on press to measure duration
-            pomo_hold_start = timer_read32();
-        } else {
-            // On release: long press (>= BLINK_POMO_MS) → reset
-            if (timer_elapsed32(pomo_hold_start) >= BLINK_POMO_MS) {
-                pomo_reset();
-            } else if (pomo_state == POMO_STOP) {
-                pomo_start_timer();
-            } else if (pomo_running) {
-                pomo_pause();
-            } else {
-                pomo_resume();
-            }
-        }
-        return false; // do not propagate
-    }
-    return true;
 }
 
 // ═════════════════════════════════════════════════════════════════
@@ -264,12 +128,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 //  4  .ALT    alt modifier
 //  5  .GUI    gui modifier
 //  6  .CAP    caps lock (host LED state)
-//  7  (empty)
-//  8  WORK    pomodoro state (blinks every BLINK_POMO_MS when active)
-//  9  (empty)
-// 10  25:00   remaining time MM:SS
-// 11  (empty)
-// 12  C:1/4   current cycle / POMO_CYCLES
 // ═════════════════════════════════════════════════════════════════
 
 #ifdef OLED_ENABLE
@@ -305,8 +163,11 @@ static void render_layer(void) {
         case _ADJUST:
             oled_write_P(PSTR("ADJST"), false);
             break;
-        case _EXTRA:
-            oled_write_P(PSTR("EXTRA"), false);
+        case _GAMER:
+            oled_write_P(PSTR("GAMER"), false);
+            break;
+        case _GAMEFN:
+            oled_write_P(PSTR("F-KEY"), false);
             break;
         default: {
             uint8_t l      = get_highest_layer(layer_state);
@@ -348,58 +209,14 @@ static void render_mods(void) {
     oled_write_P(caps ? PSTR("*CAP ") : PSTR(".CAP "), caps);
 }
 
-// ── Pomodoro timer ────────────────────────────
-// State blinks every BLINK_POMO_MS when timer is running.
-// Rows anchored: ROW_POMODORO, ROW_POMO_TIMER, ROW_POMO_CYCLE.
-static uint32_t pomo_blink_timer = 0;
-static bool     pomo_blink_state = false;
-
-static void render_pomodoro(void) {
-    if (timer_elapsed32(pomo_blink_timer) > BLINK_POMO_MS) {
-        pomo_blink_state ^= 1;
-        pomo_blink_timer = timer_read32();
-    }
-
-    // State
-    bool blink = pomo_running && pomo_blink_state;
-    oled_set_cursor(0, ROW_POMODORO);
-    switch (pomo_state) {
-        case POMO_WORK:
-            oled_write_P(PSTR("WORK "), blink);
-            break;
-        case POMO_BREAK:
-            oled_write_P(PSTR("BREAK"), blink);
-            break;
-        default:
-            oled_write_P(PSTR("POMO "), false);
-            break;
-    }
-
-    // Remaining time MM:SS
-    uint32_t rem     = (pomo_state == POMO_STOP) ? POMO_WORK_MS : pomo_remaining();
-    uint8_t  minutes = (uint8_t)(rem / MS_PER_MIN);
-    uint8_t  seconds = (uint8_t)((rem % MS_PER_MIN) / MS_PER_SEC);
-    char     time[6] = {'0' + (minutes / 10), '0' + (minutes % 10), ':', '0' + (seconds / 10), '0' + (seconds % 10), '\0'};
-    oled_set_cursor(0, ROW_POMO_TIMER);
-    oled_write(time, false);
-
-    // Current cycle / total
-    char cyc[6] = {'C', ':', '0' + pomo_cycle, '/', '0' + POMO_CYCLES, '\0'};
-    oled_set_cursor(0, ROW_POMO_CYCLE);
-    oled_write(cyc, false);
-}
-
 // ── Main compositor ───────────────────────────
 static void render_status(void) {
     render_layer();
     render_mods();
-    render_pomodoro();
 }
 
 // ── OLED driver entry point ───────────────────
-// pomo_tick() is called here (advance logic) before rendering.
 bool oled_task_user(void) {
-    pomo_tick();
     if (is_keyboard_master())
         render_status();
     else
