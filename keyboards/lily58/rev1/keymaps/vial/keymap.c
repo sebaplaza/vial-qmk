@@ -62,7 +62,7 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = {
 #define ROW_MOD_ALT 4
 #define ROW_MOD_GUI 5
 #define ROW_MOD_CAPS 6
-#define ROW_HINTS 8 // 4 rows of per-layer cheat sheet
+#define ROW_HINTS 8 // first row of the per-layer cheat sheet
 
 // ═════════════════════════════════════════════════════════════════
 // LAYERS
@@ -98,7 +98,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_GAMER] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_GRV, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_VOLU, KC_LCTL, KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_VOLD, KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_ENT, KC_BSPC, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_EQL, MO(5), KC_SPC, KC_LALT, KC_SPC, KC_SPC, KC_LGUI, KC_RALT, TG(4)),
 
     /* GAMEFN — held from GAMER. Must stay above GAMER so that _______ falls through to GAMER. */
-    [_GAMEFN] = LAYOUT(_______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_F12, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______),
+    [_GAMEFN] = LAYOUT(_______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, _______, _______, KC_UP, _______, _______, _______, _______, _______, _______, _______, _______, KC_F12, _______, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______),
 
 };
 
@@ -130,7 +130,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 //  5  .GUI    gui modifier
 //  6  .CAP    caps lock (host LED state)
 //  7  (empty)
-//  8–11       cheat sheet for the active layer
+//  8–13       cheat sheet for the active layer
 // ═════════════════════════════════════════════════════════════════
 
 #ifdef OLED_ENABLE
@@ -149,16 +149,18 @@ static void render_logo(void) {
 
 // ── Active layer + cheat sheet ────────────────
 // Layer name is inverted outside BASE, so a forgotten GAMER toggle is visible.
-// Cheat sheet: 4 rows of 5 chars. Keep it in sync with sebaplaza.vil.
+// Cheat sheet: HINT_ROWS rows of 5 chars. Pad every row: an empty string leaves the old text.
+// Keep it in sync with sebaplaza.vil.
+#define HINT_ROWS 6
 // clang-format off
 static const char layer_names[][6] PROGMEM = {"BASE ", "LOWER", "RAISE", "ADJST", "GAMER", "F-KEY"};
-static const char layer_hints[][4][6] PROGMEM = {
-    [_QWERTY] = {"2xL= ", "GAMER", "     ", "     "}, // double tap left outer thumb
-    [_LOWER]  = {"SYM  ", "HJKL=", "ARROW", "MEDIA"},
-    [_RAISE]  = {"F1-12", "NUMPD", "     ", "     "},
-    [_ADJUST] = {"4=GMR", "P=PSC", "VB=VL", "M=MUT"},
-    [_GAMER]  = {"2xR= ", "EXIT ", "Lth+#", "=Fkey"}, // right / left outer thumb
-    [_GAMEFN] = {"#=F# ", "~=F11", "-=F12", "     "},
+static const char layer_hints[][HINT_ROWS][6] PROGMEM = {
+    [_QWERTY] = {"2xL= ", "GAMER", "     ", "     ", "     ", "     "}, // double tap left outer thumb
+    [_LOWER]  = {"SYM  ", "HJKL=", "ARROW", "MEDIA", "     ", "     "},
+    [_RAISE]  = {"F1-12", "NUMPD", "     ", "     ", "     ", "     "},
+    [_ADJUST] = {"4=GMR", "P=PSC", "VB=VL", "M=MUT", "     ", "     "},
+    [_GAMER]  = {"2xR= ", "EXIT ", "Lth= ", "F-KEY", "     ", "     "}, // right / left outer thumb
+    [_GAMEFN] = {"#=F# ", "~=F11", "-=F12", "WASD ", "HJKL=", "ARROW"},
 };
 // clang-format on
 
@@ -170,7 +172,7 @@ static void render_layer(void) {
 
     oled_set_cursor(0, ROW_LAYER);
     oled_write_P(layer_names[layer], layer != _QWERTY);
-    for (uint8_t i = 0; i < 4; i++) {
+    for (uint8_t i = 0; i < HINT_ROWS; i++) {
         oled_set_cursor(0, ROW_HINTS + i);
         oled_write_P(layer_hints[layer][i], false);
     }
